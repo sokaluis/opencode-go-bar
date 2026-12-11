@@ -1,6 +1,6 @@
 {
   "name": "opencode-go-bar",
-  "version": "0.2.2",
+  "version": "0.2.0",
   "description": "OpenCode Go allowance bar for OpenCode Desktop and the terminal UI",
   "license": "MIT",
   "repository": {
