@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT license.
 - This changelog.
 - npm metadata: `publishConfig`, `devDependencies`, a `check` script, and a tarball freshness check (`prepack`).
+- GitHub repository, CI workflow, and a provenance publishing workflow for version tags.
 
 ### Changed
 

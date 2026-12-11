@@ -2,6 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/opencode-go-bar?label=npm)](https://www.npmjs.com/package/opencode-go-bar)
 [![license](https://img.shields.io/npm/l/opencode-go-bar)](./LICENSE)
+[![ci](https://github.com/sokaluis/opencode-go-bar/actions/workflows/ci.yml/badge.svg)](https://github.com/sokaluis/opencode-go-bar/actions/workflows/ci.yml)
 [![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D2.4.5-000)](https://opencode.ai)
 
 OpenCode Go allowance bar for **OpenCode Desktop** and the **terminal UI**.
@@ -75,6 +76,14 @@ npm pack        # inspect the tarball contents
 ```
 
 The bundle is compiled against `@opencode/plugin@2.4.5` with the official Vite preset (`@opencode/plugin/gui/vite`). To target a newer SDK, bump the version in `build.sh` and rebuild. `npm pack` and `npm publish` run `npm run check`, which fails when `dist/` is older than `src/gui.tsx`.
+
+### Releasing
+
+1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
+2. Run `npm run build` and commit the rebuilt bundle.
+3. Tag the release: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The publish workflow runs on version tags and publishes with provenance. It expects an `NPM_TOKEN` repository secret, or npm trusted publishing configured for this repository. Publishing manually works too: `npm publish`.
 
 ## Troubleshooting
 
