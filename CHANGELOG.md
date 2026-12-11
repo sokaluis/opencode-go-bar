@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.1] - 2026-12-11
+## [0.2.2] - 2026-12-11
 
 ### Added
 
@@ -38,4 +38,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The GUI bundle is built against `@opencode/plugin@2.4.5`.
 - `0.0.0-stage` was the first staging publish.
-- `0.2.0` was never published: a failed publish left a registry reservation, so `0.2.1` is the first release of this code.
+- `0.2.0` and `0.2.1` were never published: npm's 2FA staged-publish flow left version reservations, so `0.2.2` is the first release of this code.
