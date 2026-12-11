@@ -1,0 +1,48 @@
+{
+  "name": "opencode-go-bar",
+  "version": "0.1.1",
+  "description": "OpenCode Go allowance bar for OpenCode Desktop and the terminal UI",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-go",
+    "usage",
+    "status-bar",
+    "allowance"
+  ],
+  "files": [
+    "dist",
+    "tui.tsx",
+    "src",
+    "vite.config.ts",
+    "build.sh",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    "./tui": "./tui.tsx",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "scripts": {
+    "build": "./build.sh",
+    "check": "node scripts/check-build.mjs",
+    "prepack": "npm run check"
+  },
+  "dependencies": {
+    "@opencode/plugin": ">=2.4.5"
+  },
+  "peerDependencies": {
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
