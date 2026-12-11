@@ -5,14 +5,12 @@ import { Show, createSignal, onCleanup, onMount } from "solid-js"
 type Meter = { percent: number; limited: boolean; resetsAt: number }
 type GoLimits = { rolling: Meter; weekly: Meter; monthly: Meter }
 type UsageLimits = { go?: GoLimits }
-type View = "detailed" | "compact" | "reset"
 
 const METERS = [
   ["rolling", "5h"],
   ["weekly", "weekly"],
   ["monthly", "monthly"],
 ] as const
-const VIEWS: View[] = ["detailed", "compact", "reset"]
 const REFRESH_MS = 60_000
 const WARN_AT = 70
 const LIMIT_AT = 90
@@ -47,7 +45,7 @@ function remaining(resetsAt: number, now: number) {
   return rest ? `${days}d ${rest}h` : `${days}d`
 }
 
-function UsageBar(props: { view: () => View; onCycle: () => void }) {
+function UsageBar(props: { reset: () => boolean; onToggle: () => void }) {
   const ctx = usePlugin()
   const [limits, setLimits] = createSignal<UsageLimits | null>(null)
   const [now, setNow] = createSignal(Date.now())
@@ -82,13 +80,13 @@ function UsageBar(props: { view: () => View; onCycle: () => void }) {
     <Show when={go()}>
       {(value) => (
         <div
-          onClick={props.onCycle}
-          title="Click to cycle detailed, compact and reset views"
+          onClick={props.onToggle}
+          title="Click to show or hide the reset countdown"
           style={{
             display: "flex",
             "justify-content": "flex-end",
             "align-items": "center",
-            gap: "12px",
+            gap: "16px",
             padding: "2px 12px",
             "font-size": "11px",
             "font-family": ctx.appearance.font("mono"),
@@ -98,31 +96,13 @@ function UsageBar(props: { view: () => View; onCycle: () => void }) {
           <span style={{ color: "var(--text-weak)" }}>GO</span>
           {METERS.map(([key, name]) => {
             const meter = value()[key]
-            const view = props.view()
-            if (view === "compact") {
-              return (
-                <span style={{ color: color(meter) }}>
-                  {name} {formatValue(meter)}
-                </span>
-              )
-            }
-            if (view === "reset") {
-              return (
-                <span
-                  title={`${name}: resets ${new Date(meter.resetsAt).toLocaleString()}`}
-                  style={{ color: color(meter) }}
-                >
-                  {name} {remaining(meter.resetsAt, now())}
-                </span>
-              )
-            }
             const cells = filled(meter.percent)
             return (
               <span
                 title={`${name}: ${formatValue(meter)} · resets ${new Date(meter.resetsAt).toLocaleString()}`}
-                style={{ display: "flex", "align-items": "center", gap: "6px", color: color(meter) }}
+                style={{ display: "flex", "align-items": "center", gap: "6px" }}
               >
-                <span>{name}</span>
+                <span style={{ color: "var(--text-weak)" }}>{name}</span>
                 <span style={{ display: "flex", gap: "2px" }}>
                   {Array.from({ length: CELLS }, (_, index) => (
                     <span
@@ -130,13 +110,19 @@ function UsageBar(props: { view: () => View; onCycle: () => void }) {
                         width: "6px",
                         height: "9px",
                         "border-radius": "1px",
-                        background: index < cells ? "currentColor" : "var(--text-weak)",
+                        background: index < cells ? color(meter) : "var(--text-weak)",
                         opacity: index < cells ? 1 : 0.25,
                       }}
                     />
                   ))}
                 </span>
-                <span>{formatValue(meter)}</span>
+                <span style={{ color: color(meter) }}>{formatValue(meter)}</span>
+                {props.reset() && (
+                  <>
+                    <span style={{ color: "var(--text-weak)", opacity: 0.6 }}>·</span>
+                    <span style={{ color: "var(--text-weak)" }}>{remaining(meter.resetsAt, now())}</span>
+                  </>
+                )}
               </span>
             )
           })}
@@ -148,27 +134,25 @@ function UsageBar(props: { view: () => View; onCycle: () => void }) {
 
 export default Plugin.define({
   setup(ctx) {
-    const view = ctx.storage.store("view", {
-      schema: Schema.Struct({ index: Schema.Number }),
-      initial: { index: 0 },
+    const reset = ctx.storage.store("reset", {
+      schema: Schema.Struct({ on: Schema.Boolean }),
+      initial: { on: false },
     })
-    const current = () => VIEWS[view.value?.index ?? 0] ?? "detailed"
-    const cycle = () => {
-      view.set({ index: ((view.value?.index ?? 0) + 1) % VIEWS.length })
-    }
+    const showReset = () => reset.value?.on ?? false
+    const toggle = () => reset.set({ on: !showReset() })
 
     ctx.add(Command, {
       id: "toggle",
-      title: "Cycle usage bar view",
-      description: "Cycle the usage bar through detailed, compact and reset views",
+      title: "Toggle usage bar reset countdown",
+      description: "Show or hide the time until each usage window resets",
       group: "Usage",
       section: "general",
-      run: cycle,
+      run: toggle,
     })
 
     ctx.add(Slot, {
       at: "window.bottom",
-      render: () => <UsageBar view={current} onCycle={cycle} />,
+      render: () => <UsageBar reset={showReset} onToggle={toggle} />,
     })
   },
 })
