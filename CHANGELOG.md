@@ -7,10 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-11
+## [0.2.0] - 2026-12-11
 
 ### Added
 
+- Third bar view: time remaining until each reset (`5h 1h 41m · weekly 4d 12h · monthly 20d`). Click the bar or run the command to cycle detailed → compact → reset.
 - MIT license.
 - This changelog.
 - npm metadata: `publishConfig`, `devDependencies`, a `check` script, and a tarball freshness check (`prepack`).
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The palette command is now **Cycle usage bar view** (id `usage.toggle` is unchanged for existing keybinds).
 - README rewritten with install, usage, configuration, development, compatibility and troubleshooting sections.
 - Build script uses the local Vite binary instead of `npx`, so publishing never depends on the npx cache.
 

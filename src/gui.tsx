@@ -5,12 +5,14 @@ import { Show, createSignal, onCleanup, onMount } from "solid-js"
 type Meter = { percent: number; limited: boolean; resetsAt: number }
 type GoLimits = { rolling: Meter; weekly: Meter; monthly: Meter }
 type UsageLimits = { go?: GoLimits }
+type View = "detailed" | "compact" | "reset"
 
 const METERS = [
   ["rolling", "5h"],
   ["weekly", "weekly"],
   ["monthly", "monthly"],
 ] as const
+const VIEWS: View[] = ["detailed", "compact", "reset"]
 const REFRESH_MS = 60_000
 const WARN_AT = 70
 const LIMIT_AT = 90
@@ -31,9 +33,24 @@ function formatValue(meter: Meter) {
   return meter.limited ? "limit" : `${Math.round(meter.percent)}%`
 }
 
-function UsageBar(props: { compact: () => boolean; onToggle: () => void }) {
+function remaining(resetsAt: number, now: number) {
+  const minutes = Math.ceil((resetsAt - now) / 60_000)
+  if (minutes <= 0) return "now"
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) {
+    const rest = minutes % 60
+    return rest ? `${hours}h ${rest}m` : `${hours}h`
+  }
+  const days = Math.floor(hours / 24)
+  const rest = hours % 24
+  return rest ? `${days}d ${rest}h` : `${days}d`
+}
+
+function UsageBar(props: { view: () => View; onCycle: () => void }) {
   const ctx = usePlugin()
   const [limits, setLimits] = createSignal<UsageLimits | null>(null)
+  const [now, setNow] = createSignal(Date.now())
 
   let disposed = false
 
@@ -49,7 +66,10 @@ function UsageBar(props: { compact: () => boolean; onToggle: () => void }) {
 
   onMount(() => {
     void refresh()
-    const timer = setInterval(() => void refresh(), REFRESH_MS)
+    const timer = setInterval(() => {
+      setNow(Date.now())
+      void refresh()
+    }, REFRESH_MS)
     onCleanup(() => {
       disposed = true
       clearInterval(timer)
@@ -62,8 +82,8 @@ function UsageBar(props: { compact: () => boolean; onToggle: () => void }) {
     <Show when={go()}>
       {(value) => (
         <div
-          onClick={props.onToggle}
-          title="Click to switch between compact and detailed"
+          onClick={props.onCycle}
+          title="Click to cycle detailed, compact and reset views"
           style={{
             display: "flex",
             "justify-content": "flex-end",
@@ -78,10 +98,21 @@ function UsageBar(props: { compact: () => boolean; onToggle: () => void }) {
           <span style={{ color: "var(--text-weak)" }}>GO</span>
           {METERS.map(([key, name]) => {
             const meter = value()[key]
-            if (props.compact()) {
+            const view = props.view()
+            if (view === "compact") {
               return (
                 <span style={{ color: color(meter) }}>
                   {name} {formatValue(meter)}
+                </span>
+              )
+            }
+            if (view === "reset") {
+              return (
+                <span
+                  title={`${name}: resets ${new Date(meter.resetsAt).toLocaleString()}`}
+                  style={{ color: color(meter) }}
+                >
+                  {name} {remaining(meter.resetsAt, now())}
                 </span>
               )
             }
@@ -117,25 +148,27 @@ function UsageBar(props: { compact: () => boolean; onToggle: () => void }) {
 
 export default Plugin.define({
   setup(ctx) {
-    const mode = ctx.storage.store("mode", {
-      schema: Schema.Struct({ compact: Schema.Boolean }),
-      initial: { compact: false },
+    const view = ctx.storage.store("view", {
+      schema: Schema.Struct({ index: Schema.Number }),
+      initial: { index: 0 },
     })
-    const compact = () => mode.value?.compact ?? false
-    const toggle = () => mode.set({ compact: !compact() })
+    const current = () => VIEWS[view.value?.index ?? 0] ?? "detailed"
+    const cycle = () => {
+      view.set({ index: ((view.value?.index ?? 0) + 1) % VIEWS.length })
+    }
 
     ctx.add(Command, {
       id: "toggle",
-      title: "Toggle usage bar detail",
-      description: "Switch the usage bar between compact text and detailed meters",
+      title: "Cycle usage bar view",
+      description: "Cycle the usage bar through detailed, compact and reset views",
       group: "Usage",
       section: "general",
-      run: toggle,
+      run: cycle,
     })
 
     ctx.add(Slot, {
       at: "window.bottom",
-      render: () => <UsageBar compact={compact} onToggle={toggle} />,
+      render: () => <UsageBar view={current} onCycle={cycle} />,
     })
   },
 })

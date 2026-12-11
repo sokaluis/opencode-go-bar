@@ -9,6 +9,8 @@ OpenCode Go allowance bar for **OpenCode Desktop** and the **terminal UI**.
 
 ```
 GO   5h ▰▱▱▱▱▱▱▱ 4%   weekly ▰▱▱▱▱▱▱▱ 5%   monthly ▰▱▱▱▱▱▱▱ 10%
+GO   5h 4%   weekly 5%   monthly 10%
+GO   5h 1h 41m   weekly 4d 12h   monthly 20d
 ```
 
 ## Features
@@ -16,7 +18,7 @@ GO   5h ▰▱▱▱▱▱▱▱ 4%   weekly ▰▱▱▱▱▱▱▱ 5%   month
 - **Three meters, one glance** — the rolling five-hour limit, the weekly limit and your monthly allowance.
 - **Honest numbers** — percentages and reset times come from the same OpenCode Console data the app's usage-limits view reads.
 - **Per-metric color** — muted below 70%, amber at 70%, red at 90% or when a limit is reached.
-- **Two densities** — detailed meters or a compact text line. Click the bar to switch, or run the **Toggle usage bar detail** command; the choice is persisted.
+- **Three densities** — detailed meters, a compact text line, or a countdown to each reset. Click the bar to cycle, or run the **Cycle usage bar view** command; the choice is persisted.
 - **Reset times on hover** — exactly when each window resets.
 - **Native themes** — uses the app's theme variables, so it respects light and dark mode.
 
@@ -40,9 +42,11 @@ Or add `"opencode-go-bar"` to `plugins` in `~/.config/opencode/opencode.jsonc`.
 
 | Action | Result |
 | --- | --- |
-| Click the bar | Switch detailed ↔ compact |
-| Command palette → **Toggle usage bar detail** | Same, and bindable in Settings → Shortcuts |
+| Click the bar | Cycle detailed → compact → reset |
+| Command palette → **Cycle usage bar view** | Same, and bindable in Settings → Shortcuts |
 | Hover a meter | Exact reset time |
+
+The **reset** view answers "how long until this window refills": minutes under an hour, hours under a day, and days beyond that.
 
 ## How it works
 
