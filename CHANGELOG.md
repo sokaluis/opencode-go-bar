@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
+### Fixed
+
+- Mini-bar cells did not repaint when the usage percentages changed: the cell opacity was captured once at creation and the background effect compared stale values. Cells now derive from accessors, so both the fill and the color update on every refresh.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added

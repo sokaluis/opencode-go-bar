@@ -45,6 +45,45 @@ function remaining(resetsAt: number, now: number) {
   return rest ? `${days}d ${rest}h` : `${days}d`
 }
 
+function MeterGroup(props: {
+  name: string
+  meter: () => Meter
+  reset: () => boolean
+  now: () => number
+}) {
+  const cells = () => filled(props.meter().percent)
+  const tint = () => color(props.meter())
+
+  return (
+    <span
+      title={`${props.name}: ${formatValue(props.meter())} · resets ${new Date(props.meter().resetsAt).toLocaleString()}`}
+      style={{ display: "flex", "align-items": "center", gap: "6px" }}
+    >
+      <span style={{ color: "var(--text-weak)" }}>{props.name}</span>
+      <span style={{ display: "flex", gap: "2px" }}>
+        {Array.from({ length: CELLS }, (_, index) => (
+          <span
+            style={{
+              width: "6px",
+              height: "9px",
+              "border-radius": "1px",
+              background: index < cells() ? tint() : "var(--text-weak)",
+              opacity: index < cells() ? 1 : 0.25,
+            }}
+          />
+        ))}
+      </span>
+      <span style={{ color: tint() }}>{formatValue(props.meter())}</span>
+      {props.reset() && (
+        <>
+          <span style={{ color: "var(--text-weak)", opacity: 0.6 }}>·</span>
+          <span style={{ color: "var(--text-weak)" }}>{remaining(props.meter().resetsAt, props.now())}</span>
+        </>
+      )}
+    </span>
+  )
+}
+
 function UsageBar(props: { reset: () => boolean; onToggle: () => void }) {
   const ctx = usePlugin()
   const [limits, setLimits] = createSignal<UsageLimits | null>(null)
@@ -94,38 +133,9 @@ function UsageBar(props: { reset: () => boolean; onToggle: () => void }) {
           }}
         >
           <span style={{ color: "var(--text-weak)" }}>GO</span>
-          {METERS.map(([key, name]) => {
-            const meter = value()[key]
-            const cells = filled(meter.percent)
-            return (
-              <span
-                title={`${name}: ${formatValue(meter)} · resets ${new Date(meter.resetsAt).toLocaleString()}`}
-                style={{ display: "flex", "align-items": "center", gap: "6px" }}
-              >
-                <span style={{ color: "var(--text-weak)" }}>{name}</span>
-                <span style={{ display: "flex", gap: "2px" }}>
-                  {Array.from({ length: CELLS }, (_, index) => (
-                    <span
-                      style={{
-                        width: "6px",
-                        height: "9px",
-                        "border-radius": "1px",
-                        background: index < cells ? color(meter) : "var(--text-weak)",
-                        opacity: index < cells ? 1 : 0.25,
-                      }}
-                    />
-                  ))}
-                </span>
-                <span style={{ color: color(meter) }}>{formatValue(meter)}</span>
-                {props.reset() && (
-                  <>
-                    <span style={{ color: "var(--text-weak)", opacity: 0.6 }}>·</span>
-                    <span style={{ color: "var(--text-weak)" }}>{remaining(meter.resetsAt, now())}</span>
-                  </>
-                )}
-              </span>
-            )
-          })}
+          {METERS.map(([key, name]) => (
+            <MeterGroup name={name} meter={() => value()[key]} reset={props.reset} now={now} />
+          ))}
         </div>
       )}
     </Show>
