@@ -24,7 +24,7 @@ function color(meter: Meter) {
 
 function filled(percent: number) {
   if (percent <= 0) return 0
-  return Math.min(CELLS, Math.max(1, Math.round((percent / 100) * CELLS)))
+  return Math.min(CELLS, Math.max(1, Math.ceil((percent / 100) * CELLS)))
 }
 
 function formatValue(meter: Meter) {
