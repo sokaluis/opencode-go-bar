@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/opencode-go-bar?label=npm)](https://www.npmjs.com/package/opencode-go-bar)
 [![license](https://img.shields.io/npm/l/opencode-go-bar)](./LICENSE)
 [![ci](https://github.com/sokaluis/opencode-go-bar/actions/workflows/ci.yml/badge.svg)](https://github.com/sokaluis/opencode-go-bar/actions/workflows/ci.yml)
-[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D2.4.5-000)](https://opencode.ai)
+[![OpenCode](https://img.shields.io/badge/OpenCode-%3E%3D2.6.1-000)](https://opencode.ai)
 
 OpenCode Go allowance bar for **OpenCode Desktop** and the **terminal UI**.
 
@@ -23,7 +23,7 @@ GO   5h ▰▱▱▱▱▱▱▱ 4% · 1h 41m   weekly ▰▱▱▱▱▱▱▱ 
 
 ## Requirements
 
-- OpenCode **2.4.5 or newer** (Desktop or terminal UI).
+- OpenCode **2.6.1 or newer** (Desktop or terminal UI). The Desktop bar is a Psychoscript plugin — a `plugin.toml` manifest plus a CommonJS entry — which is the format OpenCode Desktop 2.6 introduced. Releases up to 0.2.2 shipped a prebuilt Electron bundle that 2.6 no longer loads.
 - Signed in to OpenCode Console with a **Go plan**. The bar reads the Go allowance from `/api/experimental/usage/limits`; without a Go plan the endpoint reports no allowance and the bar stays hidden.
 
 ## Install
@@ -36,6 +36,7 @@ Or add `"opencode-go-bar"` to `plugins` in `~/.config/opencode/opencode.jsonc`.
 
 - **Desktop** loads the GUI part from the global config. Restart the app after installing.
 - **Terminal UI** loads the TUI part from the same entry, in `prompt.footer.status` and `home.footer.status`. If you only want the terminal bar, list the package in `~/.config/opencode/cli.json` under `plugins` instead.
+- **Plugin id**: the Desktop part registers as `opencode-go-bar`. Pick a different id in `gui/plugin.toml` if it collides with another plugin in your setup.
 
 ## Usage
 
@@ -61,37 +62,40 @@ The endpoint is marked experimental by OpenCode; if it changes, the plugin will 
 
 ## Configuration
 
-The thresholds and cell count live in `src/gui.tsx`:
+The thresholds and cell count live in `gui/init.js`:
 
-```ts
+```js
 const WARN_AT = 70   // amber from here
 const LIMIT_AT = 90  // red from here
 const CELLS = 8      // mini-bar resolution
 ```
 
-Change them, then rebuild.
+Change them and reload the plugin — there is no build step.
 
 ## Development
 
 ```sh
-npm run build   # builds dist/gui-experimental.cjs in a temporary workspace
-npm pack        # inspect the tarball contents
+npm install         # once
+npm run check       # validates the manifest and the package layout
+npm run typecheck   # type-checks gui/init.js against the OpenCode plugin contract
+npm pack            # inspect the tarball contents
 ```
 
-The bundle is compiled against `@opencode/plugin@2.4.5` with the official Vite preset (`@opencode/plugin/gui/vite`). To target a newer SDK, bump the version in `build.sh` and rebuild. `npm pack` and `npm publish` run `npm run check`, which fails when `dist/` is older than `src/gui.tsx`.
+The Desktop part is plain CommonJS in `gui/` and is loaded by the app as-is — there is nothing to compile and no bundler in the pipeline. `npm run check` validates `gui/plugin.toml` against the manifest rules and makes sure the removed Electron bundle does not come back; `npm pack` and `npm publish` run it before packaging.
 
 ### Releasing
 
-1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
-2. Run `npm run build` and commit the rebuilt bundle.
+1. Bump `version` in `package.json` and `gui/plugin.toml`, and add a `CHANGELOG.md` entry.
+2. Commit.
 3. Tag the release: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 The publish workflow runs on version tags and publishes with provenance. It expects an `NPM_TOKEN` repository secret, or npm trusted publishing configured for this repository. Publishing manually works too: `npm publish`.
 
 ## Troubleshooting
 
-- **Nothing shows in Desktop** — restart the app after installing; the GUI bundle is read at startup.
+- **Nothing shows in Desktop** — restart the app after installing; the GUI part is read at startup.
 - **Nothing shows anywhere** — check that you are signed in to the OpenCode Console and that your plan is Go. Without a Go plan there is no allowance to show.
+- **The bar disappeared after an OpenCode update** — OpenCode Desktop 2.6 dropped the legacy Electron GUI bundle that 0.2.x shipped. Upgrade to 0.3.0.
 - **Two bars in Desktop** — a local copy of the plugin is also registered. Remove the local `./plugins/...` entry from `opencode.jsonc` and keep only the package.
 
 ## Changelog

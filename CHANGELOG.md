@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Changed
+
+- **The Desktop part is now a Psychoscript plugin.** OpenCode Desktop 2.6 stopped loading the prebuilt Electron bundle that 0.2.x shipped, so the bar disappeared on that release. The package now exposes a `gui/plugin.toml` manifest with a CommonJS `gui/init.js` entry, which is the format Desktop 2.6 expects. There is no build step and no bundler in the pipeline any more: `dist/`, `src/`, `build.sh` and `vite.config.ts` are gone.
+- The palette command is published as `opencode-go-bar.toggle-reset`. A keybind on the old `usage.toggle` does not carry over.
+- The plugin id is `opencode-go-bar`, configurable in `gui/plugin.toml`.
+- Minimum OpenCode version is 2.6.1.
+
+### Fixed
+
+- The bar no longer blinks while a refresh is in flight: the last known reading stays on screen instead of the slot collapsing to zero height.
+- Switching the reset countdown on and off no longer refetches the allowance, so the bar does not jump when you click it.
+- A failed refresh keeps the last known values and marks the `GO` label as a warning instead of hiding the bar.
+
 ## [0.2.2] - 2026-12-14
 
 ### Fixed

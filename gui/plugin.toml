@@ -1,0 +1,12 @@
+#:schema https://unpkg.com/@opencode/plugin@2.6.1/gui-experimental/plugin.schema.json
+id = "opencode-go-bar"
+name = "OpenCode Go usage"
+version = "0.3.0"
+contract = "1.21"
+description = "Shows OpenCode Go consumption limits in the window bottom bar"
+entry = "init.js"
+capabilities = []
+
+[[stores]]
+name = "show-reset"
+scope = "global"
